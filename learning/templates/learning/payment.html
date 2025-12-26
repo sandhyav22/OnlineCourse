@@ -1,0 +1,73 @@
+{% extends 'learning/base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="payment-wrapper">
+
+    <div class="card payment-card">
+
+        <!-- Header -->
+        <div class="payment-header">
+            <h3>Secure Payment</h3>
+        </div>
+
+        <!-- Body -->
+        <div class="payment-body">
+            <p class="payment-course">
+                You are purchasing
+            </p>
+
+            <h5><strong>{{ course.title }}</strong></h5>
+
+            <div class="payment-price">
+                ₹{{ course.price }}
+            </div>
+
+            <button id="pay-btn" class="btn btn-success pay-btn">
+                Pay Now
+            </button>
+
+            <p class="payment-secure">
+                🔒 100% Secure payment powered by Razorpay
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form -->
+<form method="POST" action="{% url 'payment_success' %}">
+    {% csrf_token %}
+    <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+    <input type="hidden" name="razorpay_order_id" value="{{ order.id }}">
+</form>
+
+<!-- Razorpay -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+var options = {
+    "key": "{{ razorpay_key }}",
+    "amount": "{{ order.amount }}",
+    "currency": "INR",
+    "name": "LearnHub",
+    "description": "{{ course.title }}",
+    "order_id": "{{ order.id }}",
+    "handler": function (response){
+        document.getElementById('razorpay_payment_id').value =
+            response.razorpay_payment_id;
+        document.forms[0].submit();
+    },
+    "theme": {
+        "color": "#2563eb"
+    }
+};
+
+var rzp = new Razorpay(options);
+
+document.getElementById('pay-btn').onclick = function(e){
+    rzp.open();
+    e.preventDefault();
+}
+</script>
+
+{% endblock %}

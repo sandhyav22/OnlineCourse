@@ -1,0 +1,115 @@
+{% extends 'learning/base.html' %}
+{% load static %}
+{% block content %}
+
+<h2 class="mb-4">📊 Student Dashboard</h2>
+
+<!-- ================= ENROLLED COURSES ================= -->
+<h4 class="mb-3">📚 My Courses</h4>
+
+{% for item in dashboard_data %}
+<div class="card mb-3 shadow-sm">
+    <div class="card-body">
+
+        <h5 class="mb-2">{{ item.course.title }}</h5>
+
+        <!-- Progress Bar -->
+        <div class="progress mb-2" style="height: 22px;">
+            <div class="progress-bar bg-success"
+                 role="progressbar"
+                 style="width: {{ item.progress }}%;">
+                {{ item.progress }}%
+            </div>
+        </div>
+
+        <!-- Status -->
+        {% if item.completed %}
+            <span class="badge bg-success">Completed</span>
+
+            <!-- Certificate -->
+            <a href="{% url 'download_certificate' item.course.id %}"
+               class="btn btn-outline-success btn-sm ms-2">
+                🎓 Download Certificate
+            </a>
+        {% else %}
+            <span class="badge bg-warning text-dark">In Progress</span>
+        {% endif %}
+
+    </div>
+</div>
+{% empty %}
+<p class="text-muted">You are not enrolled in any courses yet.</p>
+{% endfor %}
+
+<!-- ================= PROGRESS CHART ================= -->
+{% if dashboard_data %}
+<hr class="my-4">
+
+<h4 class="mb-3">📈 Learning Progress Overview</h4>
+
+<div class="card shadow-sm p-3 mb-4">
+    <canvas id="progressChart" height="120"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const ctx = document.getElementById('progressChart');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ labels|safe }},
+        datasets: [{
+            label: 'Completion %',
+            data: {{ progress_values|safe }},
+            backgroundColor: '#2563eb'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        }
+    }
+});
+</script>
+{% endif %}
+
+<!-- ================= RECOMMENDATIONS ================= -->
+<hr class="my-4">
+
+<h4 class="mb-3">🎯 Recommended Courses</h4>
+
+<div class="row">
+{% for course in recommendations %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100 shadow-sm">
+            <img src="{{ course.thumbnail.url }}"
+                 class="card-img-top"
+                 style="height:180px; object-fit:cover;">
+
+            <div class="card-body">
+                <h6 class="card-title">{{ course.title }}</h6>
+                <p class="text-muted small">
+                    {{ course.description|truncatewords:15 }}
+                </p>
+
+                <p class="fw-bold">₹{{ course.price }}</p>
+
+                <a href="{% url 'course_detail' course.id %}"
+                   class="btn btn-primary btn-sm w-100">
+                    View Course
+                </a>
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <p class="text-muted">No recommendations available.</p>
+{% endfor %}
+</div>
+
+{% endblock %}

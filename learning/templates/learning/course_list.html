@@ -1,0 +1,53 @@
+{% extends 'learning/base.html' %}
+{% block content %}
+{% load static %}
+
+<h2 class="mb-4">Available Courses</h2>
+
+<div class="course-grid">
+
+{% for course in courses %}
+    <div class="course-card">
+
+        <img src="{{ course.thumbnail.url }}" class="course-img">
+
+        <div class="course-body">
+            <h3 class="course-title">{{ course.title }}</h3>
+
+            <!-- ⭐ STAR RATINGS -->
+            <div class="course-rating">
+                {% with course.avg_rating|default:0 as rating %}
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= rating %}
+                            ★
+                        {% else %}
+                            <span>★</span>
+                        {% endif %}
+                    {% endfor %}
+                    <small>
+                        ({{ rating|floatformat:1 }}/5)
+                    </small>
+                {% endwith %}
+            </div>
+
+            <p class="course-desc">
+                {{ course.description|truncatewords:20 }}
+            </p>
+
+            <p class="course-price">
+                ₹{{ course.price }}
+            </p>
+
+            <a href="{% url 'course_detail' course.id %}">
+                <button class="btn btn-primary">
+                    View Course
+                </button>
+            </a>
+        </div>
+
+    </div>
+{% endfor %}
+
+</div>
+
+{% endblock %}

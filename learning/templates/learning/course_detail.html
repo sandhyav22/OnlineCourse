@@ -1,0 +1,49 @@
+{% extends 'learning/base.html' %}
+{% block content %}
+{% load static %}
+
+
+
+<h2>{{ course.title }}</h2>
+<p>{{ course.description }}</p>
+<p>Price: ₹{{ course.price }}</p>
+
+{% if not enrolled %}
+    <a href="{% url 'buy_course' course.id %}">
+        <button>Buy Course</button>
+    </a>
+{% endif %}
+
+<hr>
+
+<h3>Modules & Videos</h3>
+
+{% for module in modules %}
+    <h4>{{ module.title }}</h4>
+    <ul>
+    {% for video in module.video_set.all %}
+        <li>
+            {{ video.title }}
+            {% if enrolled %}
+                - <a href="{% url 'watch_video' video.id %}">Watch</a>
+            {% endif %}
+        </li>
+    {% endfor %}
+    </ul>
+{% endfor %}
+
+<hr>
+
+<h3>Reviews</h3>
+{% for review in reviews %}
+    <p><strong>{{ review.student.username }}</strong> ⭐ {{ review.rating }}/5</p>
+    <p>{{ review.comment }}</p>
+{% empty %}
+    <p>No reviews yet.</p>
+{% endfor %}
+
+{% if enrolled %}
+    <a href="{% url 'add_review' course.id %}">Add Review</a>
+{% endif %}
+
+{% endblock %}

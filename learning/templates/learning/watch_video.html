@@ -1,0 +1,10 @@
+{% extends 'learning/base.html' %}
+{% block content %}
+{% load static %}
+<h2>{{ video.title }}</h2>
+
+<video width="700" controls>
+    <source src="{{ video.video.url }}" type="video/mp4">
+</video>
+
+{% endblock %}

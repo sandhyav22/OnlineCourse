@@ -1,0 +1,22 @@
+{% extends 'learning/base.html' %}
+{% block content %}
+{% load static %}
+<div class="card" style="max-width:600px; margin:auto">
+
+<h2>Edit Profile</h2>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <label>Email</label><br>
+    <input type="email" name="email"
+           value="{{ request.user.email }}" required><br><br>
+
+    {{ form.as_p }}
+
+    <button type="submit">Update Profile</button>
+</form>
+
+</div>
+
+{% endblock %}
